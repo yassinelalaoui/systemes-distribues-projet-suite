@@ -19,6 +19,10 @@ public class CreditController {
  @GetMapping("/requests") public List<CreditRequest> mine(@AuthenticationPrincipal Jwt jwt) {
    return repo.findByOwnerOrderBySubmittedAtDesc(jwt.getSubject());
  }
+ @GetMapping("/requests/{reference}") public CreditRequest mineByReference(@AuthenticationPrincipal Jwt jwt,@PathVariable String reference) {
+   return repo.findById(reference).filter(r->r.owner.equals(jwt.getSubject()))
+     .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+ }
  @PostMapping("/telegram/link-code") public Map<String,String> link(@AuthenticationPrincipal Jwt jwt) {
    return Map.of("code",links.issue(jwt.getSubject()));
  }

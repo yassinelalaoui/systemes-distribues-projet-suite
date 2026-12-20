@@ -13,8 +13,8 @@
     "attributes":{"pkce.code.challenge.method":"S256"}
   }],
   "users":[
-    {"username":"client1","enabled":true,"realmRoles":["client"],"credentials":[{"type":"password","value":"client-demo","temporary":false}]},
-    {"username":"client2","enabled":true,"realmRoles":["client"],"credentials":[{"type":"password","value":"client-demo","temporary":false}]},
-    {"username":"conseiller","enabled":true,"realmRoles":["advisor"],"credentials":[{"type":"password","value":"advisor-demo","temporary":false}]}
+    {"username":"client1","firstName":"Client","lastName":"Un","email":"client1@example.test","emailVerified":true,"enabled":true,"realmRoles":["client"],"credentials":[{"type":"password","value":"client-demo","temporary":false}]},
+    {"username":"client2","firstName":"Client","lastName":"Deux","email":"client2@example.test","emailVerified":true,"enabled":true,"realmRoles":["client"],"credentials":[{"type":"password","value":"client-demo","temporary":false}]},
+    {"username":"conseiller","firstName":"Conseiller","lastName":"Demo","email":"conseiller@example.test","emailVerified":true,"enabled":true,"realmRoles":["advisor"],"credentials":[{"type":"password","value":"advisor-demo","temporary":false}]}
   ]
 }
