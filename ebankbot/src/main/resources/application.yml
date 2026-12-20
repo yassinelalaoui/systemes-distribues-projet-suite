@@ -1,0 +1,49 @@
+server:
+  port: 8058
+
+spring:
+  application:
+    name: ebankbot
+  config:
+    import: optional:configserver:http://localhost:8888
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:gpt-4o-mini}
+    mcp:
+      client:
+        toolcallback:
+          enabled: true
+        streamable-http:
+          connections:
+            customer:
+              url: http://localhost:8056
+              endpoint: /mcp
+            account:
+              url: http://localhost:8057
+              endpoint: /mcp
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+integrations:
+  telegram:
+    enabled: ${TELEGRAM_BOT_ENABLED:false}
+    token: ${TELEGRAM_BOT_TOKEN:}
+  discord:
+    enabled: ${DISCORD_BOT_ENABLED:false}
+    token: ${DISCORD_BOT_TOKEN:}
