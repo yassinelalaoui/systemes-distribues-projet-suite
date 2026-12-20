@@ -1,0 +1,20 @@
+{
+  "realm": "glsid",
+  "enabled": true,
+  "roles": {"realm": [{"name":"client"},{"name":"advisor"}]},
+  "clients": [{
+    "clientId":"credit-angular",
+    "enabled":true,
+    "publicClient":true,
+    "standardFlowEnabled":true,
+    "directAccessGrantsEnabled":true,
+    "redirectUris":["http://localhost:4200/*"],
+    "webOrigins":["http://localhost:4200"],
+    "attributes":{"pkce.code.challenge.method":"S256"}
+  }],
+  "users":[
+    {"username":"client1","enabled":true,"realmRoles":["client"],"credentials":[{"type":"password","value":"client-demo","temporary":false}]},
+    {"username":"client2","enabled":true,"realmRoles":["client"],"credentials":[{"type":"password","value":"client-demo","temporary":false}]},
+    {"username":"conseiller","enabled":true,"realmRoles":["advisor"],"credentials":[{"type":"password","value":"advisor-demo","temporary":false}]}
+  ]
+}
