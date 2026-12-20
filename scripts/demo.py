@@ -5,6 +5,7 @@ import subprocess
 import urllib.request
 import urllib.parse
 import urllib.error
+import os
 from pathlib import Path
 
 parser=argparse.ArgumentParser()
@@ -32,7 +33,7 @@ def request(url,method='GET',body=None,token=None,expected=200,form=False,header
     except json.JSONDecodeError: return raw
 
 def token(user,password):
-    return request('http://localhost:8080/realms/glsid/protocol/openid-connect/token','POST',
+    return request(os.environ.get('KEYCLOAK_BASE','http://localhost:8080')+'/realms/glsid/protocol/openid-connect/token','POST',
       {'grant_type':'password','client_id':'credit-angular','username':user,'password':password},form=True)['access_token']
 
 client=token('client1','client-demo')
@@ -84,8 +85,12 @@ else:
     owner=__import__('base64').urlsafe_b64decode(client.split('.')[1]+'===')
     event={'eventId':s['eventId'],'type':'DECIDED','reference':s['telegram'],
            'owner':json.loads(owner)['sub'],'status':'ACCEPTED'}
-    cmd=['docker','compose','-p','sd-projet-suite','exec','-T','kafka','kafka-console-producer',
-         '--bootstrap-server','kafka:29092','--topic','credit-events',
-         '--property','parse.key=true','--property','key.separator=|']
+    if os.environ.get('KAFKA_HOME'):
+        cmd=['java','-cp',os.environ['KAFKA_HOME']+'/libs/*','kafka.tools.ConsoleProducer',
+             '--bootstrap-server',os.environ.get('KAFKA_BOOTSTRAP','localhost:19092'),'--topic','credit-events']
+    else:
+        cmd=['docker','compose','-p','sd-projet-suite','exec','-T','kafka','kafka-console-producer',
+             '--bootstrap-server','kafka:29092','--topic','credit-events']
+    cmd+=['--property','parse.key=true','--property','key.separator=|']
     subprocess.run(cmd,input=s['telegram']+'|'+json.dumps(event)+'\n',text=True,check=True)
     print('Événement rejoué. Relancer verify après consommation.')
