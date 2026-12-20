@@ -10,7 +10,7 @@ public class SecurityConfig {
  @Bean SecurityFilterChain api(HttpSecurity http) throws Exception {
    var converter=new JwtAuthenticationConverter();
    converter.setJwtGrantedAuthoritiesConverter(jwt->{
-     List<SimpleGrantedAuthority> roles=new ArrayList<>();
+     List<org.springframework.security.core.GrantedAuthority> roles=new ArrayList<>();
      Map<String,Object> access=jwt.getClaim("realm_access");
      if(access!=null && access.get("roles") instanceof List<?> list)
        for(Object role:list) roles.add(new SimpleGrantedAuthority("ROLE_"+role));
