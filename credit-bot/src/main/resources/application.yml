@@ -1,0 +1,15 @@
+server:
+  port: 8063
+spring:
+  application:
+    name: credit-bot
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+credit:
+  bot-secret: ${BOT_SHARED_SECRET:local-demo-change-me}
+  mcp-url: ${CREDIT_MCP_URL:http://localhost:8061/mcp}
+telegram:
+  enabled: ${TELEGRAM_ENABLED:false}
+  token: ${TELEGRAM_BOT_TOKEN:}
