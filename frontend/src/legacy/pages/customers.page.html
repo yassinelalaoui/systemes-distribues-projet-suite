@@ -1,0 +1,19 @@
+<section class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <div><div class="eyebrow mb-2">Relation client</div><h1 class="page-title">Clients</h1><p class="page-subtitle">Les clients enregistrés dans le service dédié.</p></div>
+  <button class="btn btn-outline-secondary" type="button" (click)="refresh()"><i class="bi bi-arrow-clockwise me-2"></i>Actualiser</button>
+</section>
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <section class="panel overflow-hidden">
+      <div class="d-flex align-items-center justify-content-between border-bottom px-4 py-3"><div><strong>Répertoire des clients</strong><div class="text-secondary small">{{ customers.length }} client(s)</div></div><i class="bi bi-people text-success fs-5"></i></div>
+      <div *ngIf="error" class="alert alert-warning m-3">{{ error }}</div><div *ngIf="loading" class="p-4 text-secondary">Chargement des clients…</div>
+      <div *ngIf="!loading && customers.length === 0 && !error" class="p-4 text-secondary">Aucun client à afficher.</div>
+      <div class="table-responsive" *ngIf="!loading && customers.length"><table class="table table-hover"><thead><tr><th>Client</th><th>Identifiant</th><th>Adresse e-mail</th></tr></thead><tbody><tr *ngFor="let customer of customers"><td class="fw-semibold">{{ customer.name }}</td><td>#{{ customer.id }}</td><td>{{ customer.email }}</td></tr></tbody></table></div>
+    </section>
+  </div>
+  <div class="col-12 col-xl-4"><section class="panel p-4">
+    <div class="eyebrow mb-2">Nouveau dossier</div><h2 class="h5 mb-1">Ajouter un client</h2><p class="text-secondary small mb-4">Les informations sont enregistrées dans Customer Service.</p>
+    <form (ngSubmit)="create()" class="d-grid gap-3"><label class="form-label mb-0">Nom complet<input class="form-control mt-2" [(ngModel)]="name" name="name" autocomplete="name" required></label><label class="form-label mb-0">Adresse e-mail<input class="form-control mt-2" type="email" [(ngModel)]="email" name="email" autocomplete="email" required></label><button class="btn btn-primary" type="submit"><i class="bi bi-person-plus me-2"></i>Ajouter le client</button></form>
+    <p *ngIf="notice" class="alert alert-success mt-3 mb-0">{{ notice }}</p>
+  </section></div>
+</div>

@@ -1,0 +1,31 @@
+<section class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <div><div class="eyebrow mb-2">Espace bancaire</div><h1 class="page-title">Comptes bancaires</h1><p class="page-subtitle">Consultez les comptes rattachés aux clients.</p></div>
+  <button class="btn btn-outline-secondary" type="button" (click)="refresh()"><i class="bi bi-arrow-clockwise me-2"></i>Actualiser</button>
+</section>
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <section class="panel overflow-hidden">
+      <div class="d-flex align-items-center justify-content-between border-bottom px-4 py-3"><div><strong>Liste des comptes</strong><div class="text-secondary small">{{ accounts.length }} compte(s)</div></div><i class="bi bi-wallet2 text-success fs-5"></i></div>
+      <div *ngIf="error" class="alert alert-warning m-3">{{ error }}</div>
+      <div *ngIf="loading" class="p-4 text-secondary">Chargement des comptes…</div>
+      <div *ngIf="!loading && accounts.length === 0 && !error" class="p-4 text-secondary">Aucun compte à afficher.</div>
+      <div class="table-responsive" *ngIf="!loading && accounts.length">
+        <table class="table table-hover align-middle"><thead><tr><th>Compte</th><th>Client</th><th>Type</th><th class="text-end">Solde</th></tr></thead>
+          <tbody><tr *ngFor="let account of accounts"><td><span class="fw-semibold">#{{ account.id }}</span></td><td>Client #{{ account.customerId }}</td><td><span class="badge rounded-pill text-bg-light border">{{ account.type === 'CURRENT' ? 'Courant' : 'Épargne' }}</span></td><td class="text-end fw-semibold">{{ account.balance | number:'1.2-2' }} {{ account.currency }}</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div class="col-12 col-xl-4">
+    <section class="panel p-4">
+      <div class="eyebrow mb-2">Nouvelle opération</div><h2 class="h5 mb-1">Créer un compte</h2><p class="text-secondary small mb-4">Le client doit déjà exister dans Customer Service.</p>
+      <form (ngSubmit)="create()" class="d-grid gap-3">
+        <label class="form-label mb-0">Identifiant client<input class="form-control mt-2" type="number" min="1" [(ngModel)]="customerId" name="customerId" required></label>
+        <label class="form-label mb-0">Solde initial<input class="form-control mt-2" type="number" min="0" step="0.01" [(ngModel)]="balance" name="balance" required></label>
+        <label class="form-label mb-0">Type de compte<select class="form-select mt-2" [(ngModel)]="type" name="type"><option value="CURRENT">Courant</option><option value="SAVINGS">Épargne</option></select></label>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg me-2"></i>Créer le compte</button>
+      </form>
+      <p *ngIf="notice" class="alert alert-success mt-3 mb-0">{{ notice }}</p>
+    </section>
+  </div>
+</div>
