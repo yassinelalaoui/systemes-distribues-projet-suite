@@ -1,0 +1,14 @@
+target/
+node_modules/
+dist/
+.angular/
+data/
+*.log
+.env
+*.mv.db
+*.trace.db
+.idea/
+.vscode/
+*.pdf
+*.png
+*.jpg
