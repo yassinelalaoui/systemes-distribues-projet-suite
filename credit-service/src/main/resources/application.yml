@@ -17,7 +17,7 @@ spring:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/glsid}
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9093}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:19092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer

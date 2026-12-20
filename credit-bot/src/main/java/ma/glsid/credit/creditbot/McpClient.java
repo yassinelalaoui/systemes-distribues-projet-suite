@@ -7,12 +7,13 @@ import java.net.http.*;
 import java.util.Map;
 @Component
 public class McpClient {
- final ObjectMapper json; final HttpClient http=HttpClient.newHttpClient();
+ final ObjectMapper json; final HttpClient http=HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
+   .connectTimeout(java.time.Duration.ofSeconds(10)).build();
  @Value("${credit.mcp-url:http://localhost:8061/mcp}") String url;
  @Value("${credit.bot-secret}") String secret;
  public McpClient(ObjectMapper json) { this.json=json; }
  private com.fasterxml.jackson.databind.JsonNode send(Map<String,Object> message) throws Exception {
-   var req=HttpRequest.newBuilder(URI.create(url)).timeout(java.time.Duration.ofSeconds(8))
+   var req=HttpRequest.newBuilder(URI.create(url)).timeout(java.time.Duration.ofSeconds(45))
      .header("Content-Type","application/json").header("Accept","application/json, text/event-stream")
      .header("X-Bot-Secret",secret).POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(message))).build();
    var response=http.send(req,HttpResponse.BodyHandlers.ofString());
