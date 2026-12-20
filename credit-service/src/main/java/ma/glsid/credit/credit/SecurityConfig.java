@@ -38,6 +38,7 @@ public class SecurityConfig {
      return roles;
    });
    return http.csrf(c->c.disable()).authorizeHttpRequests(a->a
+     .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
      .requestMatchers("/actuator/health").permitAll()
      .requestMatchers("/api/advisor/**").hasRole("advisor")
      .requestMatchers("/api/telegram/**").hasRole("client")

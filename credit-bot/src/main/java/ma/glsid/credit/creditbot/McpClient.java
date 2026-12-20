@@ -25,7 +25,12 @@ public class McpClient {
      var init=send(Map.of("jsonrpc","2.0","id",1,"method","initialize","params",Map.of(
        "protocolVersion","2025-03-26","capabilities",Map.of(),"clientInfo",Map.of("name","credit-bot","version","1.0"))));
      if(!init.path("result").path("protocolVersion").asText().equals("2025-03-26")) throw new IllegalStateException("Version MCP incompatible");
-     send(Map.of("jsonrpc","2.0","method","notifications/initialized"));
+     var notification=HttpRequest.newBuilder(URI.create(url)).timeout(java.time.Duration.ofSeconds(15))
+       .header("Content-Type","application/json").header("X-Bot-Secret",secret)
+       .POST(HttpRequest.BodyPublishers.ofString("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}")).build();
+     var acknowledged=http.send(notification,HttpResponse.BodyHandlers.ofInputStream());
+     acknowledged.body().close();
+     if(acknowledged.statusCode()!=202) throw new IllegalStateException("Notification MCP refusée");
      var result=send(Map.of("jsonrpc","2.0","id",2,"method","tools/call","params",Map.of("name",name,"arguments",args))).path("result");
      if(result.path("isError").asBoolean()) throw new IllegalStateException("Opération refusée");
      return result.path("content").path(0).path("text").asText();

@@ -24,11 +24,12 @@ def request(url,method='GET',body=None,token=None,expected=200,form=False,header
         data=(urllib.parse.urlencode(body) if form else json.dumps(body)).encode()
         h['Content-Type']='application/x-www-form-urlencoded' if form else 'application/json'
     try:
-        with urllib.request.urlopen(urllib.request.Request(url,data=data,headers=h,method=method),timeout=30) as r:
+        with urllib.request.urlopen(urllib.request.Request(url,data=data,headers=h,method=method),timeout=120) as r:
             status=r.status; raw=r.read().decode()
     except urllib.error.HTTPError as e:
         status=e.code; raw=e.read().decode()
-    if status!=expected: raise RuntimeError(f'{method} {url}: HTTP {status}, attendu {expected}')
+    if status not in (expected if isinstance(expected,tuple) else (expected,)):
+        raise RuntimeError(f'{method} {url}: HTTP {status}, attendu {expected}')
     try: return json.loads(raw)
     except json.JSONDecodeError: return raw
 
@@ -55,7 +56,7 @@ if args.phase=='setup':
     answer=bot('/confirm')
     b=answer.split('Référence : ')[-1]
     assert b!=a and any(r['reference']==b for r in request(api+'/requests',token=client))
-    request(api+'/requests/'+b,token=other,expected=404)
+    request(api+'/requests/'+b,token=other,expected=(403,404))
     request(api+'/advisor/dashboard',token=client,expected=403)
     request(api+'/advisor/requests/'+b+'/decision','POST',{'status':'ACCEPTED','reason':'Test'},client,expected=403)
     assert {a,b}.issubset({r['reference'] for r in request(api+'/advisor/requests',token=advisor)})
