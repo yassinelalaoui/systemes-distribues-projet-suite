@@ -11,14 +11,21 @@ public class McpClient {
  @Value("${credit.mcp-url:http://localhost:8061/mcp}") String url;
  @Value("${credit.bot-secret}") String secret;
  public McpClient(ObjectMapper json) { this.json=json; }
+ private com.fasterxml.jackson.databind.JsonNode send(Map<String,Object> message) throws Exception {
+   var req=HttpRequest.newBuilder(URI.create(url)).timeout(java.time.Duration.ofSeconds(8))
+     .header("Content-Type","application/json").header("Accept","application/json, text/event-stream")
+     .header("X-Bot-Secret",secret).POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(message))).build();
+   var response=http.send(req,HttpResponse.BodyHandlers.ofString());
+   if(response.statusCode()!=200 && response.statusCode()!=202) throw new IllegalStateException("Service crédit indisponible");
+   return response.body().isBlank()?json.createObjectNode():json.readTree(response.body());
+ }
  public String call(String name,Map<String,Object> args) {
    try {
-     var body=json.writeValueAsString(Map.of("jsonrpc","2.0","id",1,"method","tools/call","params",Map.of("name",name,"arguments",args)));
-     var req=HttpRequest.newBuilder(URI.create(url)).timeout(java.time.Duration.ofSeconds(8))
-       .header("Content-Type","application/json").header("X-Bot-Secret",secret).POST(HttpRequest.BodyPublishers.ofString(body)).build();
-     var response=http.send(req,HttpResponse.BodyHandlers.ofString());
-     if(response.statusCode()!=200) throw new IllegalStateException("Service crédit indisponible");
-     var result=json.readTree(response.body()).path("result");
+     var init=send(Map.of("jsonrpc","2.0","id",1,"method","initialize","params",Map.of(
+       "protocolVersion","2025-03-26","capabilities",Map.of(),"clientInfo",Map.of("name","credit-bot","version","1.0"))));
+     if(!init.path("result").path("protocolVersion").asText().equals("2025-03-26")) throw new IllegalStateException("Version MCP incompatible");
+     send(Map.of("jsonrpc","2.0","method","notifications/initialized"));
+     var result=send(Map.of("jsonrpc","2.0","id",2,"method","tools/call","params",Map.of("name",name,"arguments",args))).path("result");
      if(result.path("isError").asBoolean()) throw new IllegalStateException("Opération refusée");
      return result.path("content").path(0).path("text").asText();
    } catch(Exception e) { throw new IllegalStateException("Impossible de joindre le service crédit ou liaison invalide",e); }

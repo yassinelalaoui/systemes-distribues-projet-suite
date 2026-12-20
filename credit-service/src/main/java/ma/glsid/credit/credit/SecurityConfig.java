@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
 @Configuration
 public class SecurityConfig {
  @Value("${credit.bot-secret}") String secret;
@@ -39,6 +40,8 @@ public class SecurityConfig {
    return http.csrf(c->c.disable()).authorizeHttpRequests(a->a
      .requestMatchers("/actuator/health").permitAll()
      .requestMatchers("/api/advisor/**").hasRole("advisor")
+     .requestMatchers("/api/telegram/**").hasRole("client")
+     .requestMatchers(HttpMethod.POST,"/api/requests").hasRole("client")
      .requestMatchers("/api/**").hasAnyRole("client","advisor")
      .anyRequest().denyAll()).oauth2ResourceServer(o->o.jwt(j->j.jwtAuthenticationConverter(converter))).build();
  }

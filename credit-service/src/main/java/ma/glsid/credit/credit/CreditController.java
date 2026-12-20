@@ -14,7 +14,6 @@ public class CreditController {
  public record Submission(long amount,int months) {}
  public record Decision(String status,String reason) {}
  @PostMapping("/requests") public CreditRequest submit(@AuthenticationPrincipal Jwt jwt,@RequestBody Submission body) {
-   if(!jwt.getClaimAsMap("realm_access").get("roles").toString().contains("client")) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
    return service.submit(jwt.getSubject(),body.amount(),body.months(),"ANGULAR");
  }
  @GetMapping("/requests") public List<CreditRequest> mine(@AuthenticationPrincipal Jwt jwt) {
