@@ -11,6 +11,7 @@ public class Conversation {
  public Conversation(McpClient mcp) { this.mcp=mcp; }
  public synchronized String reply(String id,String input) {
    String text=input.trim();
+   if(text.equals("/status")) return mcp.call("my_requests",Map.of("telegramId",id));
    if(text.startsWith("/link ")) return mcp.call("link_telegram",Map.of("telegramId",id,"code",text.substring(6).trim()));
    if(text.equals("/cancel")) { drafts.remove(id); return "Brouillon annulé."; }
    if(text.equals("/confirm")) {
@@ -28,6 +29,6 @@ public class Conversation {
        return "Montant "+amount+", durée "+months+" mois. Confirmez avec /confirm ou annulez avec /cancel.";
      } catch(RuntimeException e) { return "Format attendu : /credit montant durée_en_mois"; }
    }
-   return "Commandes : /link code, /credit montant mois, /confirm, /cancel.";
+   return "Commandes : /link code, /credit montant mois, /confirm, /cancel, /status.";
  }
 }

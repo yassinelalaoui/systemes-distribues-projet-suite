@@ -13,11 +13,16 @@ public class McpController {
    try {
      if(method.equals("initialize")) result=Map.of("protocolVersion","2025-03-26","capabilities",Map.of("tools",Map.of()),"serverInfo",Map.of("name","credit-mcp","version","1.0"));
      else if(method.equals("tools/list")) result=Map.of("tools",List.of(
+       tool("my_requests",Map.of("telegramId",Map.of("type","string")),List.of("telegramId")),
        tool("link_telegram",Map.of("code",Map.of("type","string"),"telegramId",Map.of("type","string")),List.of("code","telegramId")),
        tool("submit_credit",Map.of("telegramId",Map.of("type","string"),"amount",Map.of("type","integer"),"months",Map.of("type","integer"),"confirmed",Map.of("type","boolean")),List.of("telegramId","amount","months","confirmed"))));
      else if(method.equals("tools/call")) {
        var params=req.path("params"); var args=params.path("arguments"); String name=params.path("name").asText(); String value;
-       if(name.equals("link_telegram")) { links.bind(args.path("code").asText(),args.path("telegramId").asText()); value="Compte associé"; }
+       if(name.equals("my_requests")) {
+         var owner=links.owner(args.path("telegramId").asText());
+         value=credit.listFor(owner);
+       }
+       else if(name.equals("link_telegram")) { links.bind(args.path("code").asText(),args.path("telegramId").asText()); value="Compte associé"; }
        else if(name.equals("submit_credit") && args.path("confirmed").asBoolean(false)) {
          var r=credit.submit(links.owner(args.path("telegramId").asText()),args.path("amount").asLong(),args.path("months").asInt(),"TELEGRAM"); value=r.reference;
        } else throw new IllegalArgumentException("Confirmation requise ou outil inconnu");

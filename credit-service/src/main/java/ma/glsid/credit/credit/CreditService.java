@@ -11,6 +11,10 @@ public class CreditService {
  final CreditRepository repo;
  final OutboxRepository outbox;
  final ObjectMapper json;
+ public String listFor(String owner) {
+   return repo.findByOwnerOrderBySubmittedAtDesc(owner).stream()
+     .map(r->r.reference+" : "+r.status).collect(java.util.stream.Collectors.joining("\n","Demandes :\n",""));
+ }
  public CreditService(CreditRepository repo,OutboxRepository outbox,ObjectMapper json) { this.repo=repo; this.outbox=outbox; this.json=json; }
  @Transactional public CreditRequest submit(String owner,long amount,int months,String channel) {
    if(owner==null || owner.isBlank() || amount<=0 || amount>100000000 || months<1 || months>360)
